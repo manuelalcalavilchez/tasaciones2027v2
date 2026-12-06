@@ -1,4 +1,4 @@
-DROP TABLE IF EXISTS cadastral_reports;
+-- Preserve all existing production tables and records during startup migrations.
 
 CREATE TABLE IF NOT EXISTS app_users (
   id BIGSERIAL PRIMARY KEY,
