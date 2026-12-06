@@ -4,25 +4,25 @@
 
 | Servicio Swarm | Función | Puerto interno |
 |---|---|---:|
-| `bbdd_tasaciones2027` | Frontend Nginx y proxy inverso | 80 |
-| `bbdd_tasaciones2027_api` | API Node/Express | 3001 |
+| `bbdd_tasacionesglogables` | Frontend V2 Nginx y proxy inverso | 80 |
+| `bbdd_tasacionesglogables_api` | API V2 Node/Express | 3001 |
 | `bbdd_db` | PostgreSQL compartido | 5432 |
 
-Dominio: `https://tasaciones.tecnologiaalcala.com`
+Dominio: `https://tasacionesglobables.tecnologiaalcala.com`
 
-El router Traefik reenvía al frontend. Nginx sirve los ficheros estáticos y reenvía `/api/*` al alias interno `tasaciones2027-api:3001`. El área `/app/*` está protegida con `auth_request`.
+El router Traefik reenvía al frontend. Nginx sirve los ficheros estáticos y reenvía `/api/*` al alias interno `tasaciones-v2-api:3001`. El área `/app/*` está protegida con `auth_request`.
 
 Nginx usa el DNS embebido de Docker (`127.0.0.11`) y resuelve el alias en tiempo de petición. Así el frontend puede arrancar aunque la API esté reiniciándose durante un despliegue.
 
 ## Fuente GitHub
 
-Repositorio: `manuelalcalavilchez/tasaciones2027`  
+Repositorio: `manuelalcalavilchez/tasaciones2027v2`  
 Rama: `main`  
 Ruta de compilación: `/`
 
 ### Frontend
 
-- Servicio: `bbdd_tasaciones2027`
+- Servicio: `bbdd_tasacionesglogables`
 - Builder: Dockerfile
 - Archivo: `Dockerfile` (raíz del repositorio)
 - Puerto: `80`
@@ -30,7 +30,7 @@ Ruta de compilación: `/`
 
 ### API
 
-- Servicio: `bbdd_tasaciones2027_api`
+- Servicio: `bbdd_tasacionesglogables_api`
 - Fuente: el mismo repositorio y rama.
 - Builder: Dockerfile
 - Archivo: `Dockerfile.api` (raíz del repositorio)
@@ -40,7 +40,7 @@ Ruta de compilación: `/`
 
 **No usar `easypanel/bbdd/app:latest` como imagen de la API.** Esa imagen genérica no contiene las dependencias de este proyecto y provoca `ERR_MODULE_NOT_FOUND` (por ejemplo, `express-session`).
 
-La API debe estar conectada a la red overlay `easypanel-bbdd` con el alias de red `tasaciones2027-api`. El frontend y PostgreSQL también deben estar conectados a esa red. No basta con que los servicios estén en la red general `easypanel`.
+La API V2 debe estar conectada a la red overlay `easypanel-bbdd` con el alias de red `tasaciones-v2-api`. La API V1 `bbdd_tasaciones2027_api` se conserva temporalmente como respaldo y no debe recibir el tráfico del frontend V2. El frontend y PostgreSQL también deben estar conectados a esa red. No basta con que los servicios estén en la red general `easypanel`.
 
 Variables de entorno de la API:
 
