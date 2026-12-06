@@ -10,7 +10,7 @@
 
 Dominio: `https://tasacionesglobables.tecnologiaalcala.com`
 
-El router Traefik reenvía al frontend. Nginx sirve los ficheros estáticos y reenvía `/api/*` al alias interno `tasaciones-v2-api:3001`. El área `/app/*` está protegida con `auth_request`.
+El router Traefik reenvía al frontend. Nginx sirve los ficheros estáticos y reenvía `/api/*` al alias interno `tasaciones-v2-api:3001`. El área `/app/*` es de acceso abierto: no hay login ni sesión obligatoria.
 
 Nginx usa el DNS embebido de Docker (`127.0.0.11`) y resuelve el alias en tiempo de petición. Así el frontend puede arrancar aunque la API esté reiniciándose durante un despliegue.
 
@@ -80,10 +80,10 @@ No copiar estos secretos a Git ni a logs. Montarlos en la API como ficheros de s
 ## Comprobaciones
 
 - `GET /api/health`: API y PostgreSQL conectados.
-- `GET /api/appraisals` sin sesión: HTTP 401.
-- `/app/expedientes.html` sin sesión: redirección al login.
-- `/app/login.html`: página pública de acceso.
-- Tras iniciar sesión: `GET /api/auth/me` debe devolver el usuario autenticado.
+- `GET /api/appraisals` sin sesión: HTTP 200 (acceso abierto).
+- `/app/expedientes.html` sin sesión: se abre directamente.
+- `/app/login.html`: redirige a `/app/dashboard.html`.
+- `GET /api/auth/me`: devuelve el usuario de acceso abierto.
 
 ## Backup y restauración
 

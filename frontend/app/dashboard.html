@@ -10,7 +10,7 @@
   <div class="app-shell">
     <aside class="sidebar">
       <a class="brand" href="/">ANÁLISIS TERRITORIAL</a>
-      <a class="item active" href="/app/dashboard.html">Resumen</a>
+      <a class="item active" href="/app/dashboard.html">Panel</a>
       <a class="item" href="/app/analisis-catastral.html">Análisis catastral</a>
       <a class="item" href="/app/expedientes.html">Expedientes</a>
       <a class="item" href="/app/parcelas.html">Parcelas</a>
@@ -22,61 +22,53 @@
       <div class="app-top">
         <div>
           <p class="eyebrow">ESPACIO DE TRABAJO</p>
-          <h1>Resumen</h1>
-          <p class="muted">Vista general de la actividad de la plataforma.</p>
-        </div>
-        <div class="app-user">
-          <span class="muted" data-user-email></span>
-          <button class="button" type="button" data-logout-button>Cerrar sesión</button>
-          <span class="muted" data-api-status>Comprobando API…</span>
+          <h1>Panel de trabajo</h1>
+          <p class="muted">Elige la herramienta. Cada una abre sus datos, sus cálculos y su estado.</p>
         </div>
       </div>
       <div class="stat-grid">
         <div class="stat">Expedientes<strong data-stat="expedientes">—</strong><span>Casos registrados</span></div>
-        <div class="stat">Parcelas<strong data-stat="parcelas">—</strong><span>Unidades territoriales</span></div>
-        <div class="stat">Valoraciones<strong data-stat="valoraciones">—</strong><span>Análisis económicos</span></div>
+        <div class="stat">Análisis<strong data-stat="parcelas">—</strong><span>Referencias catastrales</span></div>
+        <div class="stat">Valoraciones<strong data-stat="valoraciones">—</strong><span>Hojas de cálculo</span></div>
       </div>
+      <section class="panel tools-panel">
+        <div class="tools-head">
+          <div>
+            <p class="eyebrow">HERRAMIENTAS</p>
+            <h2>Qué hace cada una</h2>
+          </div>
+          <p class="muted">Abre la herramienta y trabaja sobre un caso. Los datos se guardan en el servidor.</p>
+        </div>
+        <div class="tool-grid">
+          <a class="tool-card" href="/app/expedientes.html">
+            <span class="tool-num">01</span>
+            <h3>Expedientes</h3>
+            <p>Casos, documentos y seguimiento de cada requerimiento.</p>
+            <span class="tool-open">Abrir <span>↗</span></span>
+          </a>
+          <a class="tool-card" href="/app/analisis-catastral.html">
+            <span class="tool-num">02</span>
+            <h3>Análisis catastral</h3>
+            <p>Una referencia, y obtienes catastro, SIGPAC, relieve, afecciones y mapa.</p>
+            <span class="tool-open">Abrir <span>↗</span></span>
+          </a>
+          <a class="tool-card" href="/app/valoraciones.html">
+            <span class="tool-num">03</span>
+            <h3>Valoraciones</h3>
+            <p>De los datos a un valor: hoja de cálculo, comparables y justificación.</p>
+            <span class="tool-open">Abrir <span>↗</span></span>
+          </a>
+          <article class="tool-card is-planned">
+            <span class="tool-num">04</span>
+            <h3>Parcelas <span class="tool-badge">En preparación</span></h3>
+            <p>Ficha propia de parcelas. Mientras llega, los datos se consultan en Análisis catastral.</p>
+            <span class="tool-open is-muted">Próximamente</span>
+          </article>
+        </div>
+      </section>
       <section class="panel dashboard-feature">
         <div><p class="eyebrow">PRIMER FLUJO OPERATIVO</p><h2>Empieza por una referencia catastral</h2><p class="muted">Obtén la descripción catastral no protegida, la geometría parcelaria y consulta el contexto territorial y agrícola con sus fuentes identificadas.</p></div>
         <a class="button primary" href="/app/analisis-catastral.html">Nuevo análisis catastral</a>
-      </section>
-      <section class="panel" data-admin-users hidden>
-        <h2>Administración de usuarios</h2>
-        <p class="muted">Crea cuentas de acceso para el equipo. Las contraseñas deben tener al menos 14 caracteres.</p>
-        <form class="password-form" data-admin-user-form>
-          <label for="new-user-email">Correo electrónico</label>
-          <input id="new-user-email" name="email" type="email" autocomplete="off" maxlength="254" required>
-          <label for="new-user-password">Contraseña inicial</label>
-          <input id="new-user-password" name="password" type="password" minlength="14" autocomplete="new-password" required>
-          <label for="new-user-role">Rol</label>
-          <select id="new-user-role" name="role" required>
-            <option value="tasador">Tasador</option>
-            <option value="consulta">Solo consulta</option>
-            <option value="admin">Administrador</option>
-          </select>
-          <button class="button primary" type="submit">Crear usuario</button>
-          <p class="muted" data-admin-user-message role="status" aria-live="polite"></p>
-        </form>
-        <div class="table-scroll">
-          <table class="data-table">
-            <thead><tr><th>Correo</th><th>Rol</th><th>Estado</th><th>Alta</th></tr></thead>
-            <tbody data-admin-users-list><tr><td colspan="4">Cargando usuarios…</td></tr></tbody>
-          </table>
-        </div>
-      </section>
-      <section class="panel">
-        <h2>Cambiar contraseña</h2>
-        <p class="muted">Utiliza tu contraseña actual y elige una nueva de al menos 14 caracteres. Al guardarla, se cerrarán todas las sesiones y tendrás que volver a entrar.</p>
-        <form class="password-form" data-change-password-form>
-          <label for="current-password">Contraseña actual</label>
-          <input id="current-password" name="current_password" type="password" autocomplete="current-password" required>
-          <label for="new-password">Nueva contraseña</label>
-          <input id="new-password" name="new_password" type="password" autocomplete="new-password" minlength="14" required>
-          <label for="confirm-password">Repite la nueva contraseña</label>
-          <input id="confirm-password" name="confirm_password" type="password" autocomplete="new-password" minlength="14" required>
-          <button class="button primary" type="submit">Actualizar contraseña</button>
-          <p class="muted" data-password-message role="status" aria-live="polite"></p>
-        </form>
       </section>
     </main>
   </div>

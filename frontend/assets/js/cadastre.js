@@ -242,6 +242,7 @@ document.addEventListener('DOMContentLoaded', () => {
     document.querySelector('#lot-result').hidden = true;
     const data = payload.data || payload;
     currentAnalysisId = payload.id || null;
+    window.__lastAnalysis = { id: payload.id || null, referenceCatastral: payload.referenceCatastral, data };
     const units = Array.isArray(data.cadastralUnits) ? data.cadastralUnits : [];
     const constructions = Array.isArray(data.constructions) ? data.constructions : [];
     const subparcels = Array.isArray(data.subparcels) ? data.subparcels : [];
@@ -388,14 +389,12 @@ document.addEventListener('DOMContentLoaded', () => {
             if (existingNotice) existingNotice.remove();
             const notice = document.createElement('p');
             notice.className = 'notice error pre-tasar-blocked-notice';
-            notice.textContent = '⚠️ Validaciones bloqueadas: ' + valData.blocked.join('. ');
+            notice.textContent = '⚠️ Validaciones en revisión: ' + valData.blocked.join('. ');
             // Insertar antes del formulario o en el header
             const appMain = document.querySelector('.app-main');
             const appTop = document.querySelector('.app-top');
             if (appTop) appTop.insertBefore(notice, appTop.firstElementChild);
-            // Deshabilitar continuar hasta resolver
-            button.disabled = true;
-            status.textContent = '⚠️ Correja las validaciones bloqueadas antes de continuar.';
+            // El análisis ya está guardado; estas validaciones solo informan.
           }
         }
       } catch (valError) {
@@ -446,7 +445,7 @@ document.addEventListener('DOMContentLoaded', () => {
     try {
       const response = await fetch('/api/cadastre/batch', {
         method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ references }),
+        body: JSON.stringify({ references, tipo_tasacion: document.querySelector('#tasacion-tipo')?.value || 'rural' }),
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.detail || 'No se pudo procesar el lote.');
@@ -588,6 +587,15 @@ document.addEventListener('DOMContentLoaded', () => {
     } catch (error) { status.textContent = error.message; status.className = 'analysis-status error'; }
     finally { button.disabled = false; }
   });
+
+  window.openCadastralAnalysis = async (id) => {
+    const response = await fetch(`/api/cadastre/analyses/${encodeURIComponent(id)}`, { credentials: 'same-origin' });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.detail || 'No se pudo abrir el análisis.');
+    renderAnalysis({ id: data.id, referenceCatastral: data.referenceCatastral, data: data.data });
+    return data;
+  };
+  window.renderLotResult = renderLot;
 
   loadRecent();
   loadLots();

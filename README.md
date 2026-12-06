@@ -15,7 +15,7 @@ Los resultados son informativos y trazables: no constituyen certificación catas
 
 - Frontend HTML/CSS/JavaScript nativo servido por Nginx.
 - API Node.js 22 + Express en `server.js`, detrás de Nginx en `/api`.
-- PostgreSQL con sesiones persistentes (`connect-pg-simple`), bcrypt y auditoría.
+- PostgreSQL con sesiones, bcrypt y auditoría.
 - Catastro JSON + INSPIRE WFS; PNOA WMS para el mapa.
 - `backend/` conserva un prototipo FastAPI anterior, no forma parte del contenedor API desplegado.
 - `valuation-engine/` queda reservado para comparación, rentas, coste, ajustes y conciliación.
@@ -24,7 +24,7 @@ La base de producción actual es el servicio compartido `bbdd_db`, con base lóg
 
 ## Funciones existentes que se conservan
 
-- Inicio y cierre de sesión, sesiones PostgreSQL y cambio de contraseña.
+- Acceso abierto al área de trabajo, sin cuenta ni contraseña. Las sesiones siguen disponibles para el registro de auditoría.
 - Alta, consulta, actualización y eliminación administrativa de expedientes.
 - Configuración de la aplicación y auditoría.
 - Nuevo análisis catastral, historial por usuario y generación de PDF.
@@ -32,7 +32,7 @@ La base de producción actual es el servicio compartido `bbdd_db`, con base lóg
 ## API
 
 - `GET /api/health`
-- `POST /api/auth/login`, `GET /api/auth/me`, `GET /api/auth/verify`, `POST /api/auth/logout`, `POST /api/auth/change-password`
+- `POST /api/auth/login`, `GET /api/auth/me`, `GET /api/auth/verify`, `POST /api/auth/logout`, `POST /api/auth/change-password` (disponibles, pero no son necesarias para entrar)
 - `GET/POST /api/appraisals`, `PATCH/DELETE /api/appraisals/:id`
 - `GET/PUT /api/config`, `GET /api/dashboard/summary`
 - `GET /api/cadastre/lookup/:reference` — consulta sin persistir.
@@ -61,10 +61,11 @@ Para un entorno Compose autónomo, completar `.env` a partir de `.env.example` y
 
 ## Seguridad y datos
 
-- El área `/app/` y los endpoints de negocio requieren sesión.
-- Cookie HttpOnly, Secure bajo HTTPS y SameSite Strict; sesiones PostgreSQL de 12 horas.
-- Límite de intentos fallidos y contraseñas bcrypt.
+- El área `/app/` y los endpoints de negocio son de acceso abierto: no se exige sesión para entrar.
+- Cookie HttpOnly, Secure bajo HTTPS y SameSite Strict; sesiones PostgreSQL de 12 horas cuando hay sesión iniciada.
+- Límite de intentos fallidos y contraseñas bcrypt para las cuentas que se creen.
 - Los análisis guardan fuente y fecha; solo se consultan datos catastrales no protegidos.
+- Al abrir el área, cualquier persona que llegue al dominio puede ver y editar los datos. Si el despliegue es público y contiene datos de clientes, restringe el acceso por red (VPN, Tailscale o lista de IPs del proxy) o reactiva una autenticación en el proxy.
 - No borrar volúmenes ni recrear la base de producción durante despliegues.
 - Realizar y verificar backups antes de cualquier migración de base de datos.
 

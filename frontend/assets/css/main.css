@@ -926,6 +926,92 @@ footer small { margin-left: 12px; color: #5f5b52; }
 
 .panel h3 { font-size: 20px; font-weight: 700; margin: 0 0 8px; }
 
+/* ---------------------------------------------------------------- Tools */
+
+.tools-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 28px;
+  margin-bottom: 20px;
+}
+
+.tools-head h2 { margin: 6px 0 0; }
+.tools-head > p { max-width: 46ch; margin: 0; font-size: 12.5px; }
+
+.tool-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.tool-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 22px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  color: var(--muted);
+  font-size: 13px;
+  transition: transform var(--transition), border-color var(--transition), box-shadow var(--transition);
+}
+
+a.tool-card:hover {
+  border-color: rgba(255, 77, 28, .55);
+  box-shadow: var(--shadow);
+  transform: translateY(-2px);
+}
+
+.tool-num {
+  color: var(--navy);
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: .14em;
+}
+
+.tool-card h3 {
+  margin: 0;
+  color: var(--ink);
+  font-size: 21px;
+  letter-spacing: -.02em;
+}
+
+.tool-card p { max-width: 46ch; margin: 0; }
+
+.tool-open {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: auto;
+  padding-top: 14px;
+  color: var(--ink);
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.tool-open span { transition: transform var(--transition); }
+.tool-card:hover .tool-open span { transform: translateX(3px); }
+.tool-open.is-muted { color: var(--faint); }
+
+.tool-card.is-planned { opacity: .7; }
+
+.tool-badge {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 2px 7px;
+  vertical-align: 2px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  color: var(--faint);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+
 /* ---------------------------------------------------------------- Forms */
 
 .app-form-grid {
@@ -1668,6 +1754,8 @@ footer small { margin-left: 12px; color: #5f5b52; }
   .stat-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
   .stat { padding: 18px; }
   .stat strong { font-size: 36px; }
+  .tools-head { flex-direction: column; align-items: flex-start; gap: 12px; }
+  .tool-grid { grid-template-columns: 1fr; }
 
   .app-form-grid { grid-template-columns: 1fr; }
   .app-form-grid .wide { grid-column: auto; }

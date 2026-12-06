@@ -120,8 +120,28 @@ async function migrate() {
   }
 }
 
+let openUserId = null;
+
+async function resolveOpenUserId() {
+  try {
+    const result = await pool.query(
+      "SELECT id FROM app_users WHERE active = TRUE ORDER BY (role = 'admin') DESC, id LIMIT 1",
+    );
+    openUserId = result.rowCount ? result.rows[0].id : null;
+  } catch (error) {
+    console.error('No se pudo resolver el usuario de acceso abierto:', error.message);
+  }
+}
+
 function requireAuth(req, res, next) {
-  if (!req.session?.user) return res.status(401).json({ detail: 'Autenticación requerida' });
+  // Acceso abierto: el área de trabajo no exige cuenta ni contraseña.
+  if (!req.session?.user) {
+    req.session.user = {
+      id: openUserId ?? 'acceso-abierto',
+      username: 'acceso-abierto@local',
+      role: 'admin',
+    };
+  }
   next();
 }
 function requireAdmin(req, res, next) {
@@ -387,6 +407,10 @@ app.post('/api/cadastre/batch', requireAuth, async (req, res, next) => {
     const raw = Array.isArray(req.body?.references) ? req.body.references : String(req.body?.references || '').split(/[\s,;]+/);
     // Repeated references are intentional: each execution is a new historical analysis.
     const references = raw.map(value => String(value).trim().toUpperCase()).filter(Boolean);
+    const tipo_tasacion = String(req.body?.tipo_tasacion || 'rural').trim().toLowerCase();
+    if (tipo_tasacion !== 'rural' && tipo_tasacion !== 'urbano') {
+      return res.status(422).json({ detail: 'El tipo de tasación debe ser "rural" o "urbano".' });
+    }
     if (!references.length) return res.status(422).json({ detail: 'Introduce al menos una referencia catastral.' });
     if (references.length > 20) return res.status(422).json({ detail: 'El lote admite un máximo de 20 referencias por ejecución.' });
     const repeatedInputs = references.length - new Set(references).size;
@@ -401,7 +425,7 @@ app.post('/api/cadastre/batch', requireAuth, async (req, res, next) => {
           const normalized = normaliseReference(reference);
           const data = await fetchCadastralData(normalized);
           const id = randomUUID();
-          await pool.query('INSERT INTO cadastral_analyses (id, reference_catastral, parcel_reference, data, geometry_geojson, source_metadata, created_by) VALUES ($1,$2,$3,$4::jsonb,$5::jsonb,$6::jsonb,$7)', [id, normalized, data.parcelReference, JSON.stringify(data), JSON.stringify(data.geometry || null), JSON.stringify(data.sources), req.session.user.id]);
+          await pool.query('INSERT INTO cadastral_analyses (id, reference_catastral, parcel_reference, data, geometry_geojson, source_metadata, created_by) VALUES ($1,$2,$3,$4::jsonb,$5::jsonb,$6::jsonb,$7)', [id, normalized, data.parcelReference, JSON.stringify({ ...data, tipo_tasacion }), JSON.stringify(data.geometry || null), JSON.stringify(data.sources), req.session.user.id]);
           await audit(req, 'create', 'cadastral_analysis', id, { referenceCatastral: normalized, batch: true });
           results[index] = { reference: normalized, status: 'created', analysisId: id, parcelReference: data.parcelReference, municipality: data.cadastralUnits?.[0]?.municipality || null };
         } catch (error) { results[index] = { reference, status: 'error', detail: error.message || 'Consulta fallida' }; }
@@ -729,7 +753,8 @@ app.use((error, _req, res, _next) => {
   res.status(500).json({ detail: 'Error interno del servidor' });
 });
 
-migrate().then(() => {
+migrate().then(async () => {
+  await resolveOpenUserId();
   app.listen(PORT, '0.0.0.0', () => console.log('Tasaciones API escuchando en ' + PORT));
 }).catch(error => {
   console.error('No se pudo iniciar Tasaciones:', error);

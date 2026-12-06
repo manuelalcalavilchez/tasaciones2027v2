@@ -3,329 +3,247 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Tasaciones y análisis territorial explicados de forma simple: qué es cada cosa, cómo se obtiene y para qué sirve.">
-  <title>Tasaciones y Territorio | Explicado en palabras sencillas</title>
-  <link rel="stylesheet" href="/assets/css/landing.css?v=urban-2027d">
+  <title>Tasaciones y territorio | Análisis catastral y valoración</title>
+  <meta name="description" content="Introduce una referencia catastral o un lote. Consulta Catastro e INSPIRE, revisa afecciones, fotos, relieve, SIGPAC y descarga el informe PDF.">
+  <link rel="stylesheet" href="/assets/css/main.css?v=unified-2027">
+  <link rel="stylesheet" href="/assets/css/portada.css?v=unified-2027">
 </head>
 <body>
   <header class="site-header">
-    <a class="brand" href="/">Tasaciones y Territorio</a>
+    <a class="brand" href="/">ANÁLISIS TERRITORIAL</a>
     <nav aria-label="Navegación principal">
-      <a href="#servicios">Servicios</a>
-      <a href="#plataforma">Plataforma</a>
-      <a href="#proceso">Proceso</a>
-      <a href="#fases">Fases</a>
-      <a href="#normativa">Normativa</a>
+      <a href="#nueva-consulta">Nueva consulta</a>
+      <a href="#como-funciona">Cómo funciona</a>
+      <a href="/app/dashboard.html">Panel</a>
       <a href="/pages/metodologia.html">Metodología</a>
+      <a href="/pages/fuentes-datos.html">Fuentes</a>
     </nav>
-    <a class="button small" href="#cta">Solicitar</a>
   </header>
 
   <main>
-    <section class="hero">
+    <section class="hero" id="nueva-consulta">
       <div class="hero-copy">
-        <p class="eyebrow">Tasaciones y territorio, explicado fácil · 2027</p>
-        <h1>Tu inmueble y tu terreno,<br>explicados <em>sin tecnicismos</em>.</h1>
-        <p class="lead">Te ayudamos a saber qué significa tu inmueble y tu terreno. Te explicamos qué es cada estudio, cómo se hace y para qué te sirve, con palabras sencillas.</p>
-        <div class="hero-actions">
-          <a class="button primary" href="#servicios">Ver qué hacemos</a>
-          <a class="text-link" href="/pages/metodologia.html">Cómo funciona <span>↘</span></a>
-          <a class="text-link" href="/app/login.html">Entrar en la plataforma <span>↗</span></a>
+        <p class="eyebrow">Una sola página para todo el análisis</p>
+        <h1>Referencia o lote.<br><em>Todo lo demás, aquí.</em></h1>
+        <p class="lead">Consulta Catastro e INSPIRE, revisa afecciones, fotos, relieve, SIGPAC y descarga KML. Genera el informe PDF con todo lo obtenido.</p>
+        <div class="portada-note">
+          <strong>Dos modos:</strong> una referencia a la vez o un lote de hasta 20, unido en una sola geometría.
         </div>
       </div>
 
-      <aside class="hero-card" aria-label="Normativa de referencia">
-        <p class="card-label">Lo primero que hay que saber</p>
-        <p class="card-big">29</p>
-        <p class="card-text">son las comprobaciones que hace falta para una tasación bien hecha. Son reglas de la normativa, no trabajos extra.</p>
-        <dl>
-          <div><dt>ECM/599/2025</dt><dd>Las reglas de la tasación</dd></div>
-          <div><dt>CEE</dt><dd>Cuánta energía usa el edificio</dd></div>
-          <div><dt>Catastro</dt><dd>Los datos oficiales del inmueble</dd></div>
-        </dl>
-        <p class="card-note">Territorio: parcelas, SIGPAC, relieve y afecciones.</p>
-      </aside>
+      <div class="hero-panel">
+        <form id="portada-form" class="portada-form">
+          <div class="portada-form-head">
+            <p class="eyebrow">Nueva consulta</p>
+            <h2>Empieza por la referencia</h2>
+          </div>
+
+          <label for="portada-reference">Referencia catastral</label>
+          <input id="portada-reference" name="reference" type="text" inputmode="text" maxlength="20" placeholder="Ej. 2749704YJ0624N0001DI" autocomplete="off">
+
+          <label for="portada-file">O carga un archivo con referencias (CSV/TXT, hasta 20)</label>
+          <input id="portada-file" name="file" type="file" accept=".csv,.txt,text/csv,text/plain">
+
+          <div class="portada-row">
+            <label for="portada-tipo">Tipo de zona</label>
+            <select id="portada-tipo">
+              <option value="urbano">Urbana</option>
+              <option value="rural">Rústica</option>
+            </select>
+          </div>
+
+          <fieldset class="portada-mode">
+            <legend>Modo de análisis</legend>
+            <label>
+              <input type="radio" name="modo" value="individual" checked>
+              <span><strong>Individual</strong><small>Una referencia cada vez.</small></span>
+            </label>
+            <label>
+              <input type="radio" name="modo" value="lote">
+              <span><strong>Todas juntas</strong><small>Consulta el lote y une la geometría.</small></span>
+            </label>
+          </fieldset>
+
+          <button class="button primary portada-submit" type="submit" id="portada-submit">Analizar</button>
+          <p id="portada-status" class="portada-status" role="status" aria-live="polite"></p>
+          <p class="muted portada-hint">Hasta 20 referencias por ejecución. Las repetidas se guardan como análisis independientes.</p>
+        </form>
+      </div>
     </section>
 
-    <section class="strip" aria-label="Ámbitos de trabajo">
-      <div><span>01</span><strong>Tasaciones urbanas</strong><small>Saber cuánto vale una vivienda, un local o un suelo</small></div>
-      <div><span>02</span><strong>Análisis territorial</strong><small>Saber qué hay en el terreno y qué límites tiene</small></div>
-      <div><span>03</span><strong>Fases nuevas</strong><small>Primero mirar si tiene sentido; después trabajar el terreno</small></div>
-    </section>
-
-    <section class="servicios" id="servicios">
+    <section class="section" id="como-funciona">
       <div class="section-head">
         <div>
-          <p class="eyebrow">Servicios</p>
-          <h2>Qué hacemos, explicado.</h2>
+          <p class="eyebrow">Cómo funciona</p>
+          <h2>Una entrada, varios resultados.</h2>
         </div>
-        <p>Cada servicio, con tres preguntas: qué es, cómo se obtiene y para qué sirve.</p>
+        <p>Introduce la referencia o el lote, elige el modo y usa los resultados. Todo lo consultado se guarda en el expediente.</p>
       </div>
-
-      <div class="service-list">
-        <div class="service-group">
-          <p class="group-label">Tasaciones</p>
-
-          <article class="service">
-            <span class="num">01</span>
-            <div class="service-body">
-              <h3>Viviendas urbanas</h3>
-              <div class="service-explain">
-                <div><span class="explain-label">Qué es</span><p>Un estudio para saber cuánto vale una vivienda.</p></div>
-                <div><span class="explain-label">Cómo se obtiene</span><p>Miramos los datos de la vivienda, comparamos con otras parecidas y aplicamos el método de tasación.</p></div>
-                <div><span class="explain-label">Para qué sirve</span><p>Para saber a cuánto se puede vender, financiar o heredar.</p></div>
-              </div>
-            </div>
-            <a class="service-link" href="#cta">Solicitar <span>↗</span></a>
-          </article>
-
-          <article class="service">
-            <span class="num">02</span>
-            <div class="service-body">
-              <h3>Locales y oficinas</h3>
-              <div class="service-explain">
-                <div><span class="explain-label">Qué es</span><p>Un estudio para saber cuánto vale un local o una oficina.</p></div>
-                <div><span class="explain-label">Cómo se obtiene</span><p>Vemos el uso, la ubicación, las licencias y las rentas de la zona.</p></div>
-                <div><span class="explain-label">Para qué sirve</span><p>Para comprar, vender o financiar un local u oficina con datos.</p></div>
-              </div>
-            </div>
-            <a class="service-link" href="#cta">Solicitar <span>↗</span></a>
-          </article>
-
-          <article class="service">
-            <span class="num">03</span>
-            <div class="service-body">
-              <h3>Suelo urbano</h3>
-              <div class="service-explain">
-                <div><span class="explain-label">Qué es</span><p>Un estudio para saber qué se puede hacer con un suelo urbano.</p></div>
-                <div><span class="explain-label">Cómo se obtiene</span><p>Revisamos la zona, la calificación y las normas del municipio.</p></div>
-                <div><span class="explain-label">Para qué sirve</span><p>Para saber si se puede construir, para qué y hasta dónde.</p></div>
-              </div>
-            </div>
-            <a class="service-link" href="#cta">Solicitar <span>↗</span></a>
-          </article>
-        </div>
-
-        <div class="service-group">
-          <p class="group-label">Territorio</p>
-
-          <article class="service">
-            <span class="num">04</span>
-            <div class="service-body">
-              <h3>Parcelas y SIGPAC</h3>
-              <div class="service-explain">
-                <div><span class="explain-label">Qué es</span><p>Un estudio para conocer una parcela y sus cultivos.</p></div>
-                <div><span class="explain-label">Cómo se obtiene</span><p>Consultamos los datos oficiales de la parcela y de SIGPAC, el registro de cultivos.</p></div>
-                <div><span class="explain-label">Para qué sirve</span><p>Para saber qué hay en el terreno y evitar confusiones o datos inventados.</p></div>
-              </div>
-            </div>
-            <a class="service-link" href="#cta">Solicitar <span>↗</span></a>
-          </article>
-
-          <article class="service">
-            <span class="num">05</span>
-            <div class="service-body">
-              <h3>Relieve y afecciones</h3>
-              <div class="service-explain">
-                <div><span class="explain-label">Qué es</span><p>Un estudio para entender el terreno: altura, pendiente y espacios protegidos.</p></div>
-                <div><span class="explain-label">Cómo se obtiene</span><p>Usamos el modelo digital del terreno (MDT) del IGN y cruzamos los límites protegidos.</p></div>
-                <div><span class="explain-label">Para qué sirve</span><p>Para ver si el terreno es apto y qué limitaciones tiene.</p></div>
-              </div>
-            </div>
-            <a class="service-link" href="#cta">Solicitar <span>↗</span></a>
-          </article>
-        </div>
+      <div class="feature-grid">
+        <article class="feature"><span class="feature-number">01</span><h3>Datos oficiales</h3><p>Catastro descriptivo, geometría INSPIRE, relieve MDT, afecciones y SIGPAC.</p></article>
+        <article class="feature"><span class="feature-number">02</span><h3>Vista completa</h3><p>Mapa con fotos históricas, capas de afecciones y exportación KML/GeoJSON.</p></article>
+        <article class="feature"><span class="feature-number">03</span><h3>Informe PDF</h3><p>Un informe con los datos, fuentes, cálculos y resultados obtenidos.</p></article>
       </div>
     </section>
 
-    <section class="proceso" id="proceso">
-      <div class="section-head">
+    <div class="app-main" id="workspace" hidden>
+      <div class="portada-toolbar">
+        <span id="workspace-mode-label">Panel de trabajo</span>
+        <div class="form-actions">
+          <button class="button small-button" id="portada-pdf" type="button">Crear informe PDF</button>
+          <button class="button small-button" id="portada-new" type="button">Nueva consulta</button>
+        </div>
+      </div>
+
+      <section class="panel portada-batch-panel" id="portada-batch-panel" hidden>
+        <div class="result-heading">
+          <div><p class="eyebrow">Lote procesado</p><h2 id="portada-batch-title">Resultados</h2></div>
+        </div>
+        <p id="portada-batch-summary" class="muted"></p>
+        <div id="portada-batch-results" class="table-scroll"></div>
+      </section>
+
+            <div class="app-top">
         <div>
-          <p class="eyebrow">Proceso</p>
-          <h2>Cómo funciona.</h2>
+          <p class="eyebrow">IDENTIFICACIÓN · DATOS OFICIALES · CARTOGRAFÍA</p>
+          <h1>Análisis catastral</h1>
+          <p class="muted">Introduce una referencia para recuperar los datos no protegidos, la geometría parcelaria y preparar un dossier técnico.</p>
         </div>
-        <p>Cuatro pasos simples para que sepas qué está pasando en todo momento.</p>
-      </div>
+                </div>
 
-      <ol class="steps">
-        <li>
-          <span class="step-num">01</span>
-          <h3>Consulta</h3>
-          <p>Me cuentas qué quieres saber y para qué.</p>
-        </li>
-        <li>
-          <span class="step-num">02</span>
-          <h3>Datos</h3>
-          <p>Juntamos los datos oficiales y los del terreno.</p>
-        </li>
-        <li>
-          <span class="step-num">03</span>
-          <h3>Análisis</h3>
-          <p>Los estudiamos con el método adecuado y los comparamos con el mercado.</p>
-        </li>
-        <li>
-          <span class="step-num">04</span>
-          <h3>Informe</h3>
-          <p>Te explico el resultado, los cálculos y las límites.</p>
-        </li>
-      </ol>
-    </section>
+                <section class="panel cadastral-search">
+        <form id="cadastral-form">
+          <label for="cadastral-reference">Referencia catastral</label>
+          <div class="cadastral-search-row">
+            <input id="cadastral-reference" name="referenceCatastral" type="text" inputmode="text" maxlength="20" minlength="14" placeholder="Ej. 2749704YJ0624N0001DI" autocomplete="off" required>
+            <label class="muted small-label" for="tasacion-tipo">Tipo:</label>
+            <select id="tasacion-tipo" name="tipo_tasacion" class="small-input">
+              <option value="rural">Rural/Agrícola (fincas, olivares, cultivos)</option>
+              <option value="urbano">Urbano (viviendas, locales, pisos)</option>
+            </select>
+            <button class="button primary" type="submit" id="analyse-button">Analizar parcela</button>
+          </div>
+          <p class="muted">Admite referencias de parcela de 14 caracteres e inmuebles de 18 o 20 caracteres. La consulta utiliza servicios oficiales de acceso a datos no protegidos.</p>
+          <p id="analysis-status" class="analysis-status" role="status" aria-live="polite"></p>
+        </form>
+      </section>
 
-    <section class="fases" id="fases">
-      <div class="section-head">
-        <div>
-          <p class="eyebrow">Fases</p>
-          <h2>Lo que viene.</h2>
+      <section class="panel batch-import-panel">
+        <form id="batch-form">
+          <h2>Importación por lotes</h2>
+          <p class="muted">Pega hasta 20 referencias catastrales, separadas por líneas, espacios, comas o punto y coma. Las consultas se ejecutan con concurrencia limitada y se guarda cada resultado individualmente.</p>
+          <label for="batch-file">Cargar archivo CSV o TXT</label><input id="batch-file" type="file" accept=".csv,.txt,text/csv,text/plain"><label for="batch-references">Referencias catastrales</label>
+          <textarea id="batch-references" rows="4" maxlength="1000" placeholder="2749704YJ0624N0001DI&#10;Otra referencia catastral…"></textarea>
+          <div class="form-actions"><button class="button primary" id="batch-button" type="submit">Procesar lote</button><span id="batch-status" class="muted" role="status" aria-live="polite"></span></div>
+          <div id="batch-results" class="table-scroll" hidden></div>
+        </form>
+      </section>
+
+      <section id="analysis-result" class="analysis-result" hidden>
+        <div class="result-heading">
+          <div><p class="eyebrow">RESULTADO DE CONSULTA</p><h2 id="result-reference">—</h2><p id="result-location" class="muted"></p></div>
         </div>
-        <p>Algunas fases vienen después. Así se va enfocando el trabajo, sin saltarse pasos.</p>
-      </div>
-
-      <div class="phase-list">
-        <article class="phase">
-          <span class="phase-num">01</span>
-          <h3>Estudios de prefactibilidad</h3>
-          <div class="phase-explain">
-            <div><span class="explain-label">Qué es</span><p>Una primera mirada para ver si el proyecto tiene sentido.</p></div>
-            <div><span class="explain-label">Cómo se obtiene</span><p>Analizamos costes, rentabilidad y escenarios con los datos que hay.</p></div>
-            <div><span class="explain-label">Para qué sirve</span><p>Para decidir antes de invertir dinero o tiempo.</p></div>
-          </div>
-        </article>
-        <article class="phase">
-          <span class="phase-num">02</span>
-          <h3>MDT</h3>
-          <div class="phase-explain">
-            <div><span class="explain-label">Qué es</span><p>Un modelo digital del terreno, como un mapa en 3D.</p></div>
-            <div><span class="explain-label">Cómo se obtiene</span><p>Se construye con datos de elevación del IGN (MDT) y se analiza la forma del terreno.</p></div>
-            <div><span class="explain-label">Para qué sirve</span><p>Para ver pendientes, alturas y límites antes de decidir.</p></div>
-          </div>
-        </article>
-      </div>
-    </section>
-
-    <section class="plataforma" id="plataforma">
-      <div class="section-head">
-        <div>
-          <p class="eyebrow">Área de trabajo</p>
-          <h2>Un espacio para cada expediente.</h2>
+        <div class="stat-grid cadastral-stats">
+          <div class="stat">Superficie de parcela<strong id="result-area">—</strong><span>m² · <span id="result-area-source">Fuente: INSPIRE / Catastro</span></span></div>
+          <div class="stat">Bienes asociados<strong id="result-units">—</strong><span>Unidades catastrales</span></div>
+          <div class="stat">Construcciones<strong id="result-buildings">—</strong><span>Unidades constructivas</span></div>
+          <div class="stat">Subparcelas<strong id="result-subparcels">—</strong><span>Cultivos y aprovechamientos</span></div>
         </div>
-        <p>El área de trabajo es un espacio privado para ordenar todo lo necesario. Entra con tu cuenta y cada cosa se explica al abrirla.</p>
-      </div>
-
-      <div class="platform-grid">
-        <a class="platform-card" href="/app/expedientes.html">
-          <span>01</span>
-          <h3>Expedientes</h3>
-          <div class="platform-explain">
-            <p><span>Qué es</span>El archivo de un caso, con sus documentos y datos.</p>
-            <p><span>Cómo se accede</span>Con tu cuenta y contraseña, desde el área de trabajo.</p>
-            <p><span>Para qué sirve</span>Para tener todo junto y no perder el seguimiento.</p>
+        <section class="panel territorial-panel" id="territorial-panel">
+          <div class="list-heading"><div><p class="eyebrow">RELIEVE · MEDIO NATURAL · AFECCIONES</p><h2>Contexto territorial avanzado</h2><p class="muted">Calcula elevación, pendiente y orientación con el MDT del IGN y contrasta intersecciones con espacios protegidos oficiales.</p></div><button class="button primary" type="button" id="analyse-territory">Analizar relieve y afecciones</button></div>
+          <p id="territorial-status" class="analysis-status" role="status" aria-live="polite"></p>
+          <div id="territorial-summary" hidden></div>
+          <div class="list-heading" style="margin-top:1.5rem"><div><p class="eyebrow">AGRICULTURA · RECINTOS · APROVECHAMIENTOS</p><h3>Información SIGPAC</h3><p class="muted">Cruce espacial con recintos y cultivos declarados publicados por el FEGA.</p></div><button class="button" type="button" id="analyse-sigpac">Consultar SIGPAC</button></div>
+          <p id="sigpac-status" class="analysis-status" role="status" aria-live="polite"></p>
+          <div id="sigpac-summary" hidden></div>
+        </section>
+        <section id="map-panel" class="panel map-panel" hidden>
+          <div class="map-heading">
+            <div><p class="eyebrow">CARTOGRAFÍA MULTICAPA</p><h2>Contexto territorial</h2><p class="muted">Ortofotografía, Catastro, planeamiento, espacios protegidos, vías pecuarias y capas hidráulicas del MITECO.</p></div>
+            <div class="map-actions">
+              <label for="pnoa-historical">Vuelo histórico</label>
+              <select id="pnoa-historical">
+                <option value="">PNOA actual</option>
+                <option value="PNOA2024">PNOA 2024</option><option value="PNOA2023">PNOA 2023</option><option value="PNOA2022">PNOA 2022</option><option value="PNOA2021">PNOA 2021</option><option value="PNOA2020">PNOA 2020</option><option value="PNOA2019">PNOA 2019</option><option value="PNOA2018">PNOA 2018</option><option value="PNOA2017">PNOA 2017</option><option value="PNOA2016">PNOA 2016</option><option value="PNOA2015">PNOA 2015</option><option value="PNOA2014">PNOA 2014</option><option value="PNOA2013">PNOA 2013</option><option value="PNOA2012">PNOA 2012</option><option value="PNOA2011">PNOA 2011</option><option value="PNOA2010">PNOA 2010</option><option value="PNOA2009">PNOA 2009</option><option value="PNOA2008">PNOA 2008</option><option value="PNOA2007">PNOA 2007</option><option value="PNOA2006">PNOA 2006</option><option value="PNOA2005">PNOA 2005</option><option value="PNOA2004">PNOA 2004</option>
+                <option value="SIGPAC">SIGPAC histórico</option><option value="OLISTAT">Vuelo OLISTAT 1997–1998</option><option value="Nacional_1981-1986">Vuelo Nacional 1981–1986</option><option value="Interministerial_1973-1986">Vuelo Interministerial 1973–1986</option><option value="AMS_1956-1957">Vuelo americano 1956–1957</option>
+              </select>
+              <div class="map-export"><button class="button small-button" type="button" id="export-geojson">GeoJSON</button><button class="button small-button" type="button" id="export-kml">KML</button></div>
+            </div>
           </div>
-        </a>
-        <a class="platform-card" href="/app/parcelas.html">
-          <span>02</span>
-          <h3>Parcelas</h3>
-          <div class="platform-explain">
-            <p><span>Qué es</span>La ficha de una parcela: dónde está y qué datos tiene.</p>
-            <p><span>Cómo se accede</span>Desde el área de trabajo, buscando la referencia o abriendo tu lista.</p>
-            <p><span>Para qué sirve</span>Para consultar los datos sin salir del caso.</p>
-          </div>
-        </a>
-        <a class="platform-card" href="/app/analisis-catastral.html">
-          <span>03</span>
-          <h3>Análisis GIS</h3>
-          <div class="platform-explain">
-            <p><span>Qué es</span>El estudio del terreno y del inmueble con datos de mapa.</p>
-            <p><span>Cómo se accede</span>Abre el análisis y elige la parcela o el inmueble.</p>
-            <p><span>Para qué sirve</span>Para ver catastro, SIGPAC, relieve y afecciones en un solo sitio.</p>
-          </div>
-        </a>
-        <a class="platform-card" href="/app/valoraciones.html">
-          <span>04</span>
-          <h3>Valoraciones</h3>
-          <div class="platform-explain">
-            <p><span>Qué es</span>El valor adoptado y el motivo de ese valor.</p>
-            <p><span>Cómo se accede</span>Dentro de un caso ya analizado, desde el área de trabajo.</p>
-            <p><span>Para qué sirve</span>Para saber cuánto vale y por qué.</p>
-          </div>
-        </a>
-      </div>
+          <div id="parcel-map" role="application" aria-label="Mapa interactivo de la parcela catastral"></div>
+          <p id="map-coordinates" class="map-attribution">Capas cartográficas de Catastro, IGN/CNIG y proveedores territoriales. La disponibilidad varía según cobertura. <a href="/pages/fuentes-datos.html#cartografia">Procedencia de las capas ↗</a></p>
+        </section>
+        <div class="analysis-columns">
+          <section class="panel"><h2>Identificación y finca</h2><p class="muted">Los datos descriptivos proceden de la consulta oficial no protegida de Catastro.</p><dl id="property-details" class="detail-list"></dl></section>
+          <section class="panel"><div class="list-heading"><div><h2>Fuentes consultadas</h2><p class="muted">Origen y estado de los servicios utilizados en esta consulta.</p></div><a href="/pages/fuentes-datos.html">Ver metodología completa ↗</a></div><div id="source-list" class="source-list"></div></section>
+        </div>
+        <section class="panel"><h2>Unidades constructivas</h2><div class="table-scroll"><table class="data-table"><thead><tr><th>Uso</th><th>Tipología</th><th>Superficie</th></tr></thead><tbody id="construction-rows"></tbody></table></div></section>
+        <section class="panel"><h2>Subparcelas y cultivos</h2><div class="table-scroll"><table class="data-table"><thead><tr><th>Código</th><th>Clase / cultivo</th><th>Intensidad</th><th>Superficie</th></tr></thead><tbody id="subparcel-rows"></tbody></table></div></section>
+        <p id="analysis-warnings" class="notice" hidden></p>
+      </section>
 
-      <div class="platform-foot">
-        <p>Los datos de clientes y expedientes están protegidos. Solo entran quien tiene cuenta.</p>
-        <a class="button" href="/app/login.html">Entrar en la plataforma</a>
-      </div>
-    </section>
+      <section class="panel previous-analyses">
+        <h2>Análisis recientes</h2>
+        <p class="muted">Historial de consultas realizadas desde tu cuenta.</p>
+        <div class="table-scroll"><table class="data-table"><thead><tr><th>Seleccionar</th><th>Referencia / análisis</th><th>Municipio</th><th>Superficie</th><th>Fecha y hora</th><th></th></tr></thead><tbody id="recent-analyses"><tr><td colspan="6">Cargando…</td></tr></tbody></table></div>
+      </section>
 
-    <section class="normativa" id="normativa">
-      <div class="normativa-intro">
-        <p class="eyebrow">Normativa</p>
-        <h2>Lo que hay que tener en cuenta.</h2>
-        <p>No son burocracia: son las reglas y fuentes que hacen que el estudio se pueda explicar y defender.</p>
-        <a class="text-link" href="/pages/fuentes-datos.html">Ver fuentes <span>↘</span></a>
-      </div>
+      <section class="panel lot-builder">
+        <p class="eyebrow">AGRUPACIÓN DE FINCAS Y RECINTOS</p>
+        <h2>Crear un lote conjunto</h2>
+        <p class="muted">Selecciona dos o más análisis del historial. Puedes agrupar parcelas catastrales o reunir los recintos SIGPAC detectados en esas parcelas. Los análisis repetidos se conservan como ejecuciones independientes; las geometrías coincidentes se disuelven para no duplicar superficie.</p>
+        <div class="form-grid">
+          <label for="lot-name">Nombre del lote<input id="lot-name" type="text" maxlength="120" placeholder="Ej. Finca Los Olivos" required></label>
+          <label for="lot-type">Unidad que se agrupa<select id="lot-type"><option value="cadastral">Parcelas catastrales</option><option value="sigpac">Recintos SIGPAC</option></select></label>
+        </div>
+        <p id="lot-selection-count" class="muted">0 análisis seleccionados</p>
+        <div class="form-actions"><button class="button primary" type="button" id="create-lot-button" disabled>Crear lote y unir geometrías</button><span id="lot-status" class="analysis-status" role="status" aria-live="polite"></span></div>
+      </section>
 
-      <div class="norm-list">
-        <article>
-          <h3>ECM/599/2025</h3>
-          <p>Las reglas de la tasación. Son 29 comprobaciones para que el valor esté bien explicado.</p>
-        </article>
-        <article>
-          <h3>Certificado de Eficiencia Energética</h3>
-          <p>Un documento que dice cuánta energía usa un edificio. Caduca a los 6 meses.</p>
-        </article>
-        <article>
-          <h3>Catastro</h3>
-          <p>Los datos oficiales del inmueble: referencia, superficies y uso.</p>
-        </article>
-        <article>
-          <h3>Normativa urbanística</h3>
-          <p>Las reglas del municipio sobre qué se puede construir y dónde.</p>
-        </article>
-      </div>
-    </section>
+      <section class="panel saved-lots">
+        <h2>Lotes creados</h2>
+        <p class="muted">Cada lote conserva sus elementos de origen y su geometría conjunta.</p>
+        <div class="table-scroll"><table class="data-table"><thead><tr><th>Nombre</th><th>Tipo</th><th>Elementos</th><th>Superficie conjunta</th><th>Fecha</th><th></th></tr></thead><tbody id="saved-lots"><tr><td colspan="6">Cargando…</td></tr></tbody></table></div>
+      </section>
 
-    <section class="cta" id="cta">
-      <div>
-        <p class="eyebrow light">Sigue</p>
-        <h2>¿Qué quieres saber?</h2>
-        <p>Cuéntame qué inmueble o terreno tienes y qué necesitas. Te digo por dónde empezar y qué pasos sigues.</p>
-      </div>
-      <div class="cta-actions">
-        <a class="button light" href="/pages/metodologia.html">Ver metodología</a>
-        <a class="text-link light" href="/pages/validacion.html">Validación y límites <span>↘</span></a>
-      </div>
-    </section>
+      <section class="panel" id="lot-result" hidden>
+        <div class="list-heading"><div><p class="eyebrow">UNIDAD AGRUPADA</p><h2 id="lot-result-name"></h2><p id="lot-result-description" class="muted"></p></div><button class="button primary" type="button" id="analyse-lot-territory">Analizar lote completo</button></div>
+        <div class="stat-grid"><div class="stat">Superficie geométrica unificada<strong id="lot-result-area">—</strong><span>m² · sin solapamientos duplicados</span></div><div class="stat">Elementos de origen<strong id="lot-result-members">—</strong><span>Parcelas o análisis seleccionados</span></div><div class="stat">Geometría<strong id="lot-result-geometry">—</strong><span>Polígono o multipolígono</span></div></div>
+        <div id="lot-members-summary"></div>
+        <p id="lot-territorial-status" class="analysis-status" role="status" aria-live="polite"></p>
+        <div id="lot-territorial-summary" hidden></div>
+      </section>
+    
+    </div>
   </main>
 
-  <footer>
+  <footer class="site-footer">
     <div class="footer-brand">
-      <a class="brand" href="/">Tasaciones y Territorio</a>
+      <a class="brand" href="/">ANÁLISIS TERRITORIAL</a>
       <p>Tasaciones y análisis territorial, explicados de forma simple.</p>
     </div>
     <div class="footer-col">
-      <h4>Servicios</h4>
-      <a href="#servicios">Viviendas</a>
-      <a href="#servicios">Locales y oficinas</a>
-      <a href="#servicios">Suelo urbano</a>
-      <a href="#servicios">Parcelas y SIGPAC</a>
+      <h4>Herramientas</h4>
+      <a href="/app/expedientes.html">Expedientes</a>
+      <a href="/app/analisis-catastral.html">Análisis catastral</a>
+      <a href="/app/valoraciones.html">Valoraciones</a>
+      <a href="/app/dashboard.html">Panel</a>
     </div>
     <div class="footer-col">
       <h4>Información</h4>
       <a href="/pages/metodologia.html">Metodología</a>
       <a href="/pages/fuentes-datos.html">Fuentes de datos</a>
       <a href="/pages/validacion.html">Validación</a>
-      <a href="/app/login.html">Área de trabajo</a>
-      <a href="#fases">Fases</a>
-    </div>
-    <div class="footer-col">
-      <h4>Legal</h4>
-      <a href="/pages/validacion.html">Límites del informe</a>
-      <a href="/pages/documentacion.html">Documentación</a>
     </div>
     <div class="footer-bottom">
-      <span>© 2027 Tasaciones y Territorio · Alcalá</span>
+      <span>© 2027 Análisis Territorial · Alcalá</span>
       <span>Herramienta de apoyo. No sustituye una tasación homologada ni un informe administrativo.</span>
     </div>
   </footer>
+
+  <script src="/assets/vendor/leaflet/leaflet.js"></script>
+  <script src="/assets/js/app.js?v=unified-2027c"></script>
+  <script src="/assets/js/cadastre.js?v=unified-2027c"></script>
+  <script src="/assets/js/portada.js?v=unified-2027c"></script>
 </body>
 </html>
