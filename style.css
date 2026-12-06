@@ -1,0 +1,387 @@
+/* ============================================
+   ESTÉTICA PROFESIONAL - Tasaciones 2027
+   Versión Didáctica con Diseño Cohesivo
+   ============================================ */
+
+/* Variables de diseño coherentes */
+:root {
+  --primary: #1a2a3a;
+  --primary-light: #2d4050;
+  --primary-dark: #121f2d;
+  --secondary: #2c5f8a;
+  --accent: #e87315;
+  --success: #27ae60;
+  --warning: #f39c12;
+  --danger: #c0392b;
+  --light: #f4f6f8;
+  --white: #ffffff;
+  --dark: #34495e;
+  --medium: #7f8c8d;
+  --border: #d5d8dc;
+  --radius: 8px;
+  --shadow: 0 2px 8px rgba(0,0,0,0.08);
+  --transition: 0.3s ease;
+}
+
+/* Reset base */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background: var(--light);
+  color: var(--dark);
+  line-height: 1.6;
+}
+
+.container {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+/* Header */
+header {
+  background: var(--white);
+  padding: 1.5rem 2rem;
+  border-radius: var(--radius);
+  margin-bottom: 2rem;
+  box-shadow: var(--shadow);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+header h1 {
+  color: var(--primary);
+  font-size: 1.5rem;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+header h1::before {
+  content: "🏠";
+  font-size: 1.2rem;
+}
+
+.subtitle {
+  color: var(--medium);
+  font-size: 0.85rem;
+  margin-top: 0.25rem;
+}
+
+/* Bienvenida */
+.welcome {
+  background: var(--white);
+  border-radius: var(--radius);
+  padding: 2rem;
+  margin-bottom: 2rem;
+  box-shadow: var(--shadow);
+}
+
+.welcome h2 {
+  color: var(--primary);
+  margin: 0 0 1rem 0;
+  font-size: 1.2rem;
+}
+
+.welcome p {
+  color: var(--medium);
+  line-height: 1.8;
+}
+
+/* Formulario */
+.appraisal-form {
+  background: var(--white);
+  border-radius: var(--radius);
+  padding: 2rem;
+  margin-bottom: 2rem;
+  box-shadow: var(--shadow);
+}
+
+.appraisal-form h2 {
+  color: var(--primary);
+  margin: 0 0 1.5rem 0;
+  padding-bottom: 0.5rem;
+  border-bottom: 2px solid var(--border);
+  font-size: 1.1rem;
+}
+
+.form-label {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-weight: 600;
+  color: var(--dark);
+  font-size: 0.875rem;
+}
+
+.form-group {
+  margin-bottom: 1.5rem;
+}
+
+.form-group label {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-weight: 500;
+  color: var(--dark);
+}
+
+.form-control {
+  width: 100%;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  font-size: 1rem;
+  transition: var(--transition);
+  background: var(--white);
+}
+
+.form-control:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(26, 42, 58, 0.15);
+}
+
+::placeholder {
+  color: var(--medium);
+  opacity: 1;
+}
+
+select.form-control {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='var(--dark)' viewBox='0 0 16 16'%3E%3Cpath d='M7.23 5.5l5.73 5.73a.75.75 0 0 1-1.08 1.26H2.77a.75.75 0 0 1-1.08-1.26l5.73-5.73z'/%3E%3C/path%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.75rem center;
+  padding-right: 2.5rem;
+}
+
+.form-text {
+  display: block;
+  margin-top: 0.25rem;
+  font-size: 0.75rem;
+  color: var(--medium);
+}
+
+.alert {
+  padding: 0.75rem 1rem;
+  margin-bottom: 1rem;
+  border-radius: var(--radius);
+  font-size: 0.875rem;
+}
+
+.alert-warning {
+  background: #fffbf0;
+  color: var(--warning);
+  border: 1px solid #ffeaa7;
+}
+
+.alert-error {
+  background: #fdf2f2;
+  color: var(--danger);
+  border: 1px solid #feb2b2;
+}
+
+.alert-success {
+  background: #f0fff4;
+  color: var(--success);
+  border: 1px solid #c6f6d5;
+}
+
+/* Botones */
+.btn {
+  display: inline-block;
+  padding: 0.75rem 1.5rem;
+  border-radius: var(--radius);
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: var(--transition);
+  border: none;
+  text-decoration: none;
+}
+
+.btn-primary {
+  background: var(--primary);
+  color: var(--white);
+}
+
+.btn-primary:hover {
+  background: var(--primary-dark);
+  transform: translateY(-1px);
+}
+
+.btn-secondary {
+  background: var(--secondary);
+  color: var(--white);
+  margin-right: 0.5rem;
+}
+
+.btn-secondary:hover {
+  background: #254e77;
+}
+
+.btn-success {
+  background: var(--success);
+  color: var(--white);
+}
+
+.btn-success:hover {
+  background: #219150;
+}
+
+.btn-outline {
+  background: transparent;
+  border: 2px solid var(--primary);
+  color: var(--primary);
+}
+
+.btn-outline:hover {
+  background: var(--primary);
+  color: var(--white);
+}
+
+/* Testigos */
+.testigos {
+  background: var(--white);
+  border-radius: var(--radius);
+  padding: 1.5rem;
+  margin-bottom: 2rem;
+  box-shadow: var(--shadow);
+}
+
+.testigos h2 {
+  color: var(--primary);
+  margin: 0 0 1rem 0;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.testigos h2::before {
+  content: "🔍";
+}
+
+/* VISOR CUADRADO - Cuadro de resultados */
+#visor-resultados {
+  background: var(--white);
+  border-radius: var(--radius);
+  padding: 2rem;
+  margin-top: 2rem;
+  box-shadow: var(--shadow);
+  border-top: 4px solid var(--primary);
+}
+
+.visor-oculto {
+  display: none;
+}
+
+.visor-cuadrado {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1.5rem;
+  padding: 1rem 0;
+}
+
+.fila {
+  display: grid;
+  grid-template-columns: 110px 1fr;
+  gap: 0.75rem;
+  align-items: center;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.fila:last-child {
+  border-bottom: none;
+}
+
+.etiqueta {
+  color: var(--primary);
+  font-weight: 600;
+  font-size: 0.85rem;
+}
+
+.valor {
+  color: var(--dark);
+  font-weight: 500;
+  font-size: 1rem;
+}
+
+.notas {
+  background: var(--white);
+  border-radius: var(--radius);
+  padding: 1.5rem;
+  margin-top: 2rem;
+  box-shadow: var(--shadow);
+}
+
+.notas h3 {
+  color: var(--primary);
+  margin: 0 0 1rem 0;
+  font-size: 0.9rem;
+}
+
+.notas ul {
+  list-style: none;
+}
+
+.notas li {
+  margin-bottom: 0.75rem;
+  line-height: 1.6;
+  color: var(--medium);
+}
+
+/* Responsivo */
+@media (max-width: 600px) {
+  .visor-cuadrado {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+    padding: 1rem;
+  }
+  
+  .fila {
+    grid-template-columns: 1fr;
+    gap: 0.5rem;
+  }
+  
+  .container {
+    padding: 0 15px;
+  }
+  
+  header, .appraisal-form, .welcome {
+    padding: 1rem;
+  }
+}
+
+*:focus {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+select option[value=""] {
+  color: var(--medium);
+  font-style: italic;
+}
+
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.welcome, .appraisal-form, .testigos, #visor-resultados {
+  animation: fadeInUp 0.5s ease forwards;
+}
+
+.welcome { animation-delay: 0.1s; }
+.appraisal-form { animation-delay: 0.2s; }
+.testigos { animation-delay: 0.3s; }
+#visor-resultados { animation-delay: 0.4s; }

@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tasaciones 2027 - Viviendas Didácticas</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <header>
+      <h1>🏠 Tasaciones 2027</h1>
+      <p class="subtitle">Visor didáctico de tasaciones residenciales</p>
+    </header>
+    
+    <!-- Bienvenida -->
+    <section class="welcome">
+      <h2>Bienvenido al visor de tasaciones residenciales</h2>
+      <p>Accede directamente a la tasación. <strong>No es necesario registrarse.</strong></p>
+      <p>Este proyecto está basado en la implementación de tasaciones de viviendas, con toda la normativa legal ECM/599/2025 aplicable a inmuebles residenciales.</p>
+      <p class="text-muted"><em>Normativa aplicable: <strong>ECM/599/2025 (BOE 12/08/2025)</strong> - 29 comprobaciones obligatorias para tasaciones con finalidad hipotecaria y de mercado.</em></p>
+    </section>
+    
+    <!-- Formulario principal -->
+    <main>
+      <section class="appraisal-form">
+        <h2>Realizar Nueva Tasación Vivienda</h2>
+        
+        <!-- Selector de tipo -->
+        <div class="selector-tipo">
+          <label for="tipo-tasacion">Tipo de inmueble:</label>
+          <select id="tipo-tasacion" onchange="actualizarCampos()">
+            <option value="urbano">Urbano - Vivienda</option>
+            <option value="rural">Rústica (Opcional)</option>
+          </select>
+        </div>
+        
+        <!-- Campos Vivienda Urbana (principal) -->
+        <div id="campos-urbano" class="campos-tipo campos-ocultos">
+          <h3>📋 Datos Vivienda Urbana</h3>
+          
+          <div class="form-group">
+            <label class="form-label" for="anno-urbano">Año Construcción:</label>
+            <input type="number" id="anno-urbano" min="1900" max="2027" class="form-control" placeholder="Ej: 2005" required>
+            <p class="form-text">Determina estado conservación y depreciación según normativa urbanística</p>
+          </div>
+          
+          <div class="form-group">
+            <label class="form-label">Superficie (m²):</label>
+            <input type="number" id="sup-urbano" step="1" class="form-control" placeholder="Ej: 120" required>
+            <p class="form-text">Superficie útil según escritura catastral</p>
+          </div>
+          
+          <div class="form-group">
+            <label class="form-label">Tipo Vivienda:</label>
+            <select id="tipo-vivienda" class="form-control" required>
+              <option value="piso">Piso</option>
+              <option value="chalet">Chalet/unifamiliar</option>
+              <option value="apartamento">Apartamento</option>
+              <option value="adjacente">Adjacente/ dúplex</option>
+            </select>
+          </div>
+          
+          <div class="form-group">
+            <label class="form-label">Orientación:</label>
+            <select id="orientacion" class="form-control">
+              <option value="norte">Norte</option>
+              <option value="sur">Sur</option>
+              <option value="este">Este</option>
+              <option value="oeste">Oeste</option>
+              <option value="mixed">Mixta</option>
+            </select>
+          </div>
+          
+          <!-- AVISO LEGAL CEE -->
+          <div class="form-group">
+            <label class="form-label">CEE Vigente:</label>
+            <input type="date" id="cee-urbano" class="form-control" required>
+            <small class="alert alert-warning">
+              ⚠️ CEE obligatorio según ECM/599/2025 para cualquier operación hipotecaria. Vigor 6 meses.
+            </small>
+          </div>
+        </div>
+        
+        <!-- Campos Rústica (secundario) -->
+        <div id="campos-rural" class="campos-tipo campos-ocultos">
+          <h3>📋 Datos Rústica (Secundario)</h3>
+          <p class="nota-secundaria">Para fincas rústicas. La normativa principal es para vivienda.</p>
+          <div class="form-group">
+            <label>Superficie (ha):</label>
+            <input type="number" id="superficie-rural" step="0.01" placeholder="Ej: 0.5">
+          </div>
+          <div class="form-group">
+            <label>Tipo Suelo:</label>
+            <select id="tipo-suelo">
+              <option value="agrícola">Agrícola</option>
+              <option value="forestal">Forestal</option>
+              <option value="otros">Otros</option>
+            </select>
+          </div>
+        </div>
+      </section>
+    </main>
+    
+    <!-- Testigos -->
+    <section class="testigos">
+      <h2>🔍 Testigos Comparativos Vivienda</h2>
+      <p>Obteniendo testigos de vivienda comparable...</p>
+      <div class="testigos-info" id="testigos-info">
+        <p>Cargando testigos de vivienda comparable...</p>
+      </div>
+      <button id="btn-calcular" class="btn btn-success" disabled>Calcular Valor Vivienda</button>
+    </section>
+    
+    <!-- Cuadro de resultados (visor cuadrado) -->
+    <div id="visor-resultados" class="visor-oculto">
+      <h2>📈 Resultados de la Tasación Vivienda</h2>
+      <div class="visor-cuadrado">
+        <div class="visor-cuerpo">
+          <div class="fila">
+            <div class="celda etiqueta">Tipo:</div>
+            <div class="celda valor" id="visor-tipo"></div>
+          </div>
+          <div class="fila">
+            <div class="celda etiqueta">Valor Tasación:</div>
+            <div class="celda valor" id="visor-valor"></div>
+          </div>
+          <div class="fila">
+            <div class="celda etiqueta">Precisión:</div>
+            <div class="celda valor" id="visor-precision"></div>
+          </div>
+          <div class="fila">
+            <div class="celda etiqueta">Testigos Usados:</div>
+            <div class="celda valor" id="visor-testigos"></div>
+          </div>
+          <div class="fila">
+            <div class="celda etiqueta">Año Construcción:</div>
+            <div class="celda valor" id="visor-anno"></div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="notas">
+        <h3>📚 Fuentes y Normativa de los Cálculos</h3>
+        <p>Los cálculos se basan en la normativa siguiente:</p>
+        <ul>
+          <li><strong>Normativa Base:</strong> ECM/599/2025 (BOE 12/08/2025) - 29 comprobaciones obligatorias</li>
+          <li><strong>Validez:</strong> 6 meses para certificados y reportes de tasación</li>
+          <li><strong>CEE:</strong> Certificado de Eficiencia Energética, vigencia 6 meses, bloqueo hipotecas si no vigente</li>
+          <li><strong>Depreciación:</strong> Factor por año de construcción (antes/entre/después de 1960, 1980, 2000)</li>
+          <li><strong>Tipo Vivienda:</strong> Clasificación catastral SUAPA (piso/chalet/apartamento)</li>
+          <li><strong>Orientación:</strong> Afecta a luminosidad y valor residencial según estudio de mercado 2024-2027</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  
+  <script src="app.js"></script>
+</body>
+</html>
