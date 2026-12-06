@@ -51,7 +51,7 @@ La base de producción actual es el servicio compartido `bbdd_db`, con base lóg
 
 GitHub es la fuente de verdad y EasyPanel construye desde `main`.
 
-- Repositorio: `https://github.com/manuelalcalavilchez/tasaciones2027`
+- Repositorio: `https://github.com/manuelalcalavilchez/tasaciones2027v2`
 - Frontend: `frontend/Dockerfile`.
 - API: `Dockerfile.api` en la raíz, contexto `/`, puerto interno `3001`.
 - Dominio actual: `https://tasaciones.tecnologiaalcala.com` (dirección técnica provisional, no nombre comercial).
