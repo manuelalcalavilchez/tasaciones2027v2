@@ -1633,6 +1633,13 @@ a.tool-card:hover {
 
 .territorial-panel .list-heading { align-items: center; }
 
+.sigpac-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+
+@media (max-width: 720px) {
+  .sigpac-actions { width: 100%; justify-content: flex-start; }
+  .sigpac-actions .button { flex: 1 1 auto; }
+}
+
 /* ---------------------------------------------------------------- Repeat / lot rows */
 
 .analysis-repeat-row td { background: rgba(255, 77, 28, .05); }

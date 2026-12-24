@@ -138,6 +138,63 @@
     window.scrollTo({ top: 0, behavior: 'smooth' });
   });
 
+  function appendix() {
+    const data = window.__lastAnalysis?.data || {};
+    const parts = [];
+    const territorial = data.territorial;
+    if (territorial) {
+      const terrain = territorial.terrain || {};
+      const elevations = terrain.elevationM || {};
+      const slope = terrain.slopeDegrees || {};
+      const intersections = territorial.protectedAreas?.intersections || [];
+      parts.push('<h2 class="appendix-title">Anexo · Afecciones y espacios protegidos</h2>');
+      parts.push(`<p><strong>Relieve:</strong> ${terrain.status === 'ok' ? `altitud media ${number(elevations.mean)} m (min ${number(elevations.min)} / max ${number(elevations.max)}); pendiente media ${number(slope.mean)}° (máx. ${number(slope.max)}); orientación ${esc(terrain.aspectDirection || '—')}; resolución ${number(terrain.resolutionM)} m.` : 'No disponible.'}</p>`);
+      parts.push(`<p><strong>Espacios protegidos:</strong> ${intersections.length ? `Se han detectado ${intersections.length} intersecciones.` : 'No se han detectado intersecciones en las capas consultadas. La consulta puede ser parcial; revisa fuentes y advertencias.'}</p>`);
+      if (intersections.length) {
+        parts.push('<table class="data-table"><thead><tr><th>Tipo</th><th>Elemento / espacio</th><th>Ámbito</th><th>Superficie oficial</th><th>Año</th></tr></thead><tbody>')
+          .concat(intersections.map((item) => `<tr><td>${esc(item.category)}</td><td><strong>${esc(item.name || '—')}</strong><br><small>${esc(item.reference || '')}</small></td><td>${esc(item.scope || '—')}</td><td>${item.areaHa == null ? '—' : `${number(item.areaHa)} ha`}</td><td>${esc(item.designationYear || '—')}</td></tr>`).join(''))
+          .join('</tbody></table>');
+      }
+      const warnings = [...(territorial.protectedAreas?.warnings || []), ...(territorial.terrain?.warning ? [territorial.terrain.warning] : [])];
+      if (warnings.length) parts.push(`<div class="notice">${warnings.map(esc).join('<br>')}</div>`);
+      const sources = [...(territorial.protectedAreas?.layers || []), ...(terrain.source ? [terrain.source] : [])];
+      if (sources.length) parts.push('<p class="muted"><strong>Fuentes:</strong> ' + sources.map((source) => esc(source.name || source.service || 'Fuente')).join(' · ') + '</p>');
+    }
+
+    const sigpac = data.sigpac;
+    if (sigpac) {
+      const recintos = Array.isArray(sigpac.recintos) ? sigpac.recintos : [];
+      const crops = recintos.flatMap((recinto) => (recinto.cropDeclarations || []).map((crop) => ({ recinto: recinto.sigpacReference || recinto.id || '—', ...crop })));
+      parts.push('<h2 class="appendix-title">Anexo · Fichas SIGPAC</h2>');
+      parts.push(`<p><strong>Estado:</strong> ${esc(sigpac.status || '—')} · <strong>Recintos:</strong> ${number(sigpac.recintosCount ?? recintos.length)} · <strong>Declaraciones de cultivo:</strong> ${number(sigpac.cropDeclarationsCount ?? crops.length)} · <strong>Campaña:</strong> ${esc(sigpac.campaign || '—')}</p>`);
+      if (recintos.length) {
+        parts.push('<table class="data-table"><thead><tr><th>Referencia SIGPAC</th><th>Uso</th><th>Superficie oficial</th><th>Pendiente</th><th>Altitud</th><th>Cultivo declarado</th></tr></thead><tbody>')
+          .concat(recintos.map((recinto) => {
+            const cropText = (recinto.cropDeclarations || []).map((crop) => [
+              crop.productCode ? `Producto ${crop.productCode}` : null,
+              crop.secondaryProductCode ? `Secundario ${crop.secondaryProductCode}` : null,
+              crop.exploitationSystem === 'R' ? 'Regadío' : crop.exploitationSystem === 'S' ? 'Secano' : null,
+              crop.declaredAreaM2 == null ? null : `${number(crop.declaredAreaM2)} m²`,
+            ].filter(Boolean).join(' · ')).join('<br>');
+            return `<tr><td><strong>${esc(recinto.sigpacReference || recinto.id || '—')}</strong></td><td>${esc(recinto.useCode || '—')}</td><td>${recinto.areaM2 == null ? '—' : `${number(recinto.areaM2)} m²`}</td><td>${recinto.slopePermille == null ? '—' : `${number(recinto.slopePermille)} ‰`}</td><td>${recinto.altitudeM == null ? '—' : `${number(recinto.altitudeM)} m`}</td><td>${cropText || 'Sin declaración recuperada'}</td></tr>`;
+          }).join(''))
+          .join('</tbody></table>');
+      }
+      if (crops.length) {
+        parts.push('<table class="data-table"><thead><tr><th>Recinto</th><th>Producto</th><th>Producto secundario</th><th>Sistema</th><th>Superficie declarada</th></tr></thead><tbody>')
+          .concat(crops.map((crop) => `<tr><td>${esc(crop.recinto)}</td><td>${esc(crop.productCode || '—')}</td><td>${esc(crop.secondaryProductCode || '—')}</td><td>${esc(crop.exploitationSystem || '—')}</td><td>${crop.declaredAreaM2 == null ? '—' : `${number(crop.declaredAreaM2)} m²`}</td></tr>`).join(''))
+          .join('</tbody></table>');
+      }
+      const warnings = (sigpac.warnings || []).map(esc);
+      if (warnings.length) parts.push(`<div class="notice">${warnings.join('<br>')}</div>`);
+      const sources = (sigpac.sources || []).map((source) => esc(source.name || source.service || 'FEGA / SIGPAC'));
+      if (sources.length) parts.push(`<p class="muted"><strong>Fuentes:</strong> ${sources.join(' · ')}</p>`);
+      if (sigpac.limits) parts.push(`<p class="muted"><strong>Limitaciones:</strong> ${esc(typeof sigpac.limits === 'string' ? sigpac.limits : JSON.stringify(sigpac.limits))}</p>`);
+    }
+
+    return parts.length ? `<div class="appendix">${parts.join('')}</div>` : '';
+  }
+
   function reportContent() {
     const parts = [];
     const analysis = document.querySelector('#analysis-result');
@@ -188,6 +245,8 @@
   .report-head h1 { font-size: 28px; margin: 8px 0 6px; }
   .report-head p { margin: 2px 0; color: #333; }
   .report-map-note { padding: 14px; border: 1px dashed #666; color: #333; }
+  .appendix { margin-top: 24px; }
+  .appendix-title { font-size: 20px; margin: 24px 0 10px; padding-bottom: 6px; border-bottom: 2px solid #111; }
 </style>
 </head><body>
   <div class="report-head">
@@ -197,7 +256,7 @@
     <p><strong>Tipo:</strong> ${esc(batch?.tipo === 'urbano' ? 'Urbana' : batch?.tipo === 'rural' ? 'Rústica' : 'No indicado')} · <strong>Fecha:</strong> ${esc(generated)}</p>
     <p>Documento de apoyo. No sustituye una tasación homologada ni un informe administrativo.</p>
   </div>
-  ${reportContent()}
+  ${reportContent()}${appendix()}
 </body></html>`;
 
     let modal = document.querySelector('#report-modal');

@@ -17,7 +17,9 @@ document.addEventListener('DOMContentLoaded', () => {
   let currentGeometryKind = 'parcela_catastral';
   let currentMemberAnalysisIds = [];
   let currentAnalysisId = null;
-  let currentLotId = null;
+    let currentSigpac = null;
+    let currentSigpacReference = null;
+    let currentLotId = null;
   const selectedAnalysisIds = new Set();
 
   const number = (value) => value == null ? '—' : new Intl.NumberFormat('es-ES', { maximumFractionDigits: 2 }).format(Number(value));
@@ -53,15 +55,52 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function downloadFile(filename, content, mime) {
-    const url = URL.createObjectURL(new Blob([content], { type: mime }));
-    const anchor = document.createElement('a');
-    anchor.href = url;
-    anchor.download = filename;
-    document.body.appendChild(anchor);
-    anchor.click();
-    anchor.remove();
-    window.setTimeout(() => URL.revokeObjectURL(url), 1200);
-  }
+      const url = URL.createObjectURL(new Blob([content], { type: mime }));
+      const anchor = document.createElement('a');
+      anchor.href = url;
+      anchor.download = filename;
+      document.body.appendChild(anchor);
+      anchor.click();
+      anchor.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1200);
+    }
+
+    function sigpacFilename(reference) {
+      const safe = String(reference || 'anexo').replace(/[^a-zA-Z0-9_-]/g, '-');
+      return `fichas-sigpac-${safe}.json`;
+    }
+
+    function buildSigpacSheets(sigpac, reference) {
+      const recintos = Array.isArray(sigpac?.recintos) ? sigpac.recintos : [];
+      const declaracionesCultivo = [];
+      for (const recinto of recintos) {
+        for (const crop of (recinto.cropDeclarations || [])) {
+          declaracionesCultivo.push({ recinto: recinto.sigpacReference || recinto.id || null, ...(crop || {}) });
+        }
+      }
+      return {
+        fuente: 'FEGA / SIGPAC',
+        generadoEn: new Date().toISOString(),
+        referenciaCatastral: reference || null,
+        estado: sigpac?.status || 'desconocido',
+        campaign: sigpac?.campaign || null,
+        resumen: {
+          recintos: sigpac?.recintosCount ?? recintos.length,
+          declaracionesCultivo: sigpac?.cropDeclarationsCount ?? declaracionesCultivo.length,
+        },
+        recintos: recintos.map((recinto) => ({ ...recinto })),
+        declaracionesCultivo,
+        fuentes: sigpac?.sources || [],
+        limitaciones: sigpac?.limits || null,
+        advertencias: sigpac?.warnings || [],
+      };
+    }
+
+    function downloadSigpacSheets(sigpac, reference) {
+      if (!sigpac) return;
+      const payload = buildSigpacSheets(sigpac, reference);
+      downloadFile(sigpacFilename(reference), JSON.stringify(payload, null, 2), 'application/json;charset=utf-8');
+    }
 
   function polygonToKml(rings) {
     const ring = (points) => `<LinearRing><coordinates>${points.map(([lng, lat]) => `${lng},${lat},0`).join(' ')}</coordinates></LinearRing>`;
@@ -212,11 +251,15 @@ document.addEventListener('DOMContentLoaded', () => {
     const status = document.querySelector('#sigpac-status');
     const button = document.querySelector('#analyse-sigpac');
     if (!sigpac) {
-      host.hidden = true;
-      status.textContent = 'Todavía no se ha consultado SIGPAC.';
-      button.disabled = !currentGeometry;
-      return;
-    }
+          host.hidden = true;
+          currentSigpac = null;
+          currentSigpacReference = null;
+          const download = document.querySelector('#sigpac-download');
+          if (download) { download.disabled = true; download.textContent = 'Descargar fichas SIGPAC'; }
+          status.textContent = 'Todavía no se ha consultado SIGPAC.';
+          button.disabled = !currentGeometry;
+          return;
+        }
     const recintos = Array.isArray(sigpac.recintos) ? sigpac.recintos : [];
     const rows = recintos.map(item => {
       const cropText = (item.cropDeclarations || []).map(crop => [
@@ -316,38 +359,56 @@ document.addEventListener('DOMContentLoaded', () => {
     } catch (error) { body.innerHTML = `<tr><td colspan="6">${esc(error.message)}</td></tr>`; }
   }
 
-  document.querySelector('#analyse-territory')?.addEventListener('click',async()=>{
-    if(!currentAnalysisId)return;
-    const button=document.querySelector('#analyse-territory');
-    const status=document.querySelector('#territorial-status');
-    button.disabled=true;status.textContent='Consultando MDT IGN y capas oficiales de espacios protegidos…';
-    try{
-      const response=await fetch(`/api/cadastre/analyses/${encodeURIComponent(currentAnalysisId)}/territorial`,{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:'{}'});
-      const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.detail||'No se pudo completar el análisis territorial.');
-      renderTerritorial(data);status.textContent+= ' · Resultados guardados en el expediente.';
-    }catch(error){status.textContent=error.message;}finally{button.disabled=false;}
-  });
-
-  document.querySelector('#analyse-sigpac')?.addEventListener('click', async () => {
-    if (!currentAnalysisId) return;
-    const button = document.querySelector('#analyse-sigpac');
-    const status = document.querySelector('#sigpac-status');
-    button.disabled = true;
-    status.textContent = 'Consultando recintos y cultivos declarados del FEGA…';
-    try {
-      const response = await fetch(`/api/cadastre/analyses/${encodeURIComponent(currentAnalysisId)}/sigpac`, {
-        method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: '{}',
-      });
-      const data = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(data.detail || 'No se pudo completar la consulta SIGPAC.');
-      renderSigpac(data);
-      status.textContent += ' · Resultado guardado en el expediente.';
-    } catch (error) {
-      status.textContent = error.message;
-    } finally {
-      button.disabled = false;
+  async function requestTerritorial() {
+      if (!currentAnalysisId) return null;
+      const button = document.querySelector('#analyse-territory');
+      const status = document.querySelector('#territorial-status');
+      if (button) button.disabled = true;
+      if (status) status.textContent = 'Consultando MDT IGN y capas oficiales de espacios protegidos…';
+      try {
+        const response = await fetch(`/api/cadastre/analyses/${encodeURIComponent(currentAnalysisId)}/territorial`, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(data.detail || 'No se pudo completar el análisis territorial.');
+        renderTerritorial(data);
+              if (window.__lastAnalysis?.data) window.__lastAnalysis.data.territorial = data;
+              if (status) status.textContent += ' · Resultados guardados en el expediente.';
+        return data;
+      } catch (error) {
+        if (status) status.textContent = error.message;
+        return null;
+      } finally {
+        if (button) button.disabled = !currentGeometry;
+      }
     }
-  });
+
+    async function requestSigpac(autoDownload = false) {
+      if (!currentAnalysisId) return null;
+      const button = document.querySelector('#analyse-sigpac');
+      const status = document.querySelector('#sigpac-status');
+      if (button) button.disabled = true;
+      if (status) status.textContent = 'Consultando recintos y cultivos declarados del FEGA…';
+      try {
+        const response = await fetch(`/api/cadastre/analyses/${encodeURIComponent(currentAnalysisId)}/sigpac`, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(data.detail || 'No se pudo completar la consulta SIGPAC.');
+        renderSigpac(data);
+              if (window.__lastAnalysis?.data) window.__lastAnalysis.data.sigpac = data;
+              if (status) status.textContent += ' · Resultado guardado en el expediente.';
+        if (autoDownload && data.recintos?.length) downloadSigpacSheets(data, currentReference);
+        return data;
+      } catch (error) {
+        if (status) status.textContent = error.message;
+        return null;
+      } finally {
+        if (button) button.disabled = !currentGeometry;
+      }
+    }
+
+    document.querySelector('#analyse-territory')?.addEventListener('click', requestTerritorial);
+    document.querySelector('#analyse-sigpac')?.addEventListener('click', () => { requestSigpac(false); });
+    document.querySelector('#sigpac-download')?.addEventListener('click', () => {
+      if (currentSigpac) downloadSigpacSheets(currentSigpac, currentSigpacReference || currentReference);
+    });
 
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
@@ -363,9 +424,17 @@ document.addEventListener('DOMContentLoaded', () => {
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.detail || 'No se pudo completar el análisis.');
-      status.textContent = 'Análisis guardado. Ya puedes consultar el relieve, las afecciones y SIGPAC.';
-      status.className = 'analysis-status success';
-      renderAnalysis(data);
+      status.textContent = 'Análisis guardado. Calculando relieve, afecciones y SIGPAC…';
+            status.className = 'analysis-status';
+            renderAnalysis(data);
+            const [territorialResult, sigpacResult] = await Promise.allSettled([requestTerritorial(), requestSigpac(true)]);
+            const pending = [];
+            if (!territorialResult) pending.push('el contexto territorial');
+            if (!sigpacResult) pending.push('SIGPAC');
+            status.textContent = pending.length
+              ? `Análisis guardado. Completado parcialmente: ${pending.join(' y ')}.`
+              : 'Análisis completo: relieve, afecciones y SIGPAC calculados; fichas SIGPAC descargadas.';
+            status.className = pending.length ? 'analysis-status error' : 'analysis-status success';
 
       // --- NUEVO: Llamar a validaciones pre-tasar ---
       try {
